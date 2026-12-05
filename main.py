@@ -1,3 +1,4 @@
+
 from fastapi import FastAPI, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
@@ -18,14 +19,23 @@ model = joblib.load("crop_model.pkl")
 # -----------------------------
 @app.get("/", response_class=HTMLResponse)
 def login_page(request: Request):
-    return templates.TemplateResponse("login.html", {"request": request})
+    return templates.TemplateResponse(
+        request=request,
+        name="login.html",
+        context={}
+    )
 
 
 @app.post("/login")
 def login(request: Request, username: str = Form(...), password: str = Form(...)):
     if username == "admin" and password == "admin123":
         return RedirectResponse(url="/dashboard", status_code=303)
-    return templates.TemplateResponse("login.html", {"request": request, "error": "Invalid login"})
+
+    return templates.TemplateResponse(
+        request=request,
+        name="login.html",
+        context={"error": "Invalid login"}
+    )
 
 
 # -----------------------------
@@ -33,7 +43,11 @@ def login(request: Request, username: str = Form(...), password: str = Form(...)
 # -----------------------------
 @app.get("/dashboard", response_class=HTMLResponse)
 def dashboard(request: Request):
-    return templates.TemplateResponse("dashboard.html", {"request": request})
+    return templates.TemplateResponse(
+        request=request,
+        name="dashboard.html",
+        context={}
+    )
 
 
 @app.get("/logout")
@@ -101,10 +115,11 @@ def predict_crop(
 ):
 
     if N <= 0 or P <= 0 or K <= 0:
-        return templates.TemplateResponse("dashboard.html", {
-            "request": request,
-            "error": "Enter valid values"
-        })
+        return templates.TemplateResponse(
+            request=request,
+            name="dashboard.html",
+            context={"error": "Enter valid values"}
+        )
 
     input_data = np.array([[N, P, K, temperature, humidity, ph, rainfall]])
 
@@ -124,13 +139,11 @@ def predict_crop(
         })
 
     return templates.TemplateResponse(
-        "dashboard.html",
-        {
-            "request": request,
+        request=request,
+        name="dashboard.html",
+        context={
             "top_crops": top_crops,
             "soil": soil_health(N, P, K, ph),
-
-            # retain values
             "N": N,
             "P": P,
             "K": K,
@@ -159,12 +172,10 @@ def select_crop(
     rainfall: float = Form(None),
 ):
     return templates.TemplateResponse(
-        "dashboard.html",
-        {
-            "request": request,
+        request=request,
+        name="dashboard.html",
+        context={
             "selected_crop": crop,
-
-            # retain values
             "N": N,
             "P": P,
             "K": K,
